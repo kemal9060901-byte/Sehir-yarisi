@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Şehir Yarışı</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Şehir Yarışı">
 <meta name="claude:search" content="Açık dünyalı 3D araba yarışı oyunu. Sarı bir spor arabayla şehirde serbestçe dolaşır veya iki rakibe karşı kontrol noktalı yarış yaparsın. Klavye ve dokunmatik kontrol vardır.">
 <style>
 :root{color-scheme:light dark;--ink:#fff;--panel:#17202bcc;--go:#ffd21f;--on:#17202b}
@@ -186,10 +190,13 @@ addEventListener('resize',size);size();
   enter=()=>safe(()=>{const r=req.call(el,{navigationUI:'hide'});
     return r&&r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape'))});
   if(!(req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))){
-    fs.onclick=()=>{$('msg').textContent='Bu görüntüleyici tam ekrana izin vermiyor. Dosyayı Chrome’da aç.'};
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),uyg=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    if(uyg)fs.style.display='none';
+    fs.onclick=()=>{$('msg').textContent=ios?'Tam ekran için: Safari’de Paylaş → Ana Ekrana Ekle, sonra oyunu o simgeden aç.':'Bu görüntüleyici tam ekrana izin vermiyor. Dosyayı Chrome’da aç.';$('msg').style.opacity=1};
   }else{
-    fs.onclick=()=>isFull()?safe(()=>exit.call(document)):enter();
-    addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&e.target!==fs&&!isFull())enter()},{once:true,capture:true});
+    let kapatti=false;
+    fs.onclick=()=>{kapatti=isFull();kapatti?safe(()=>exit.call(document)):enter()};
+    addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!kapatti&&!fs.contains(e.target)&&!isFull())enter()},{capture:true});
     for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,size);
   }
 }
@@ -1218,7 +1225,7 @@ const MS=1024,msc=MS/L,mx=x=>MS-(x-MIN)*msc,ctx=$('map').getContext('2d');
 const places=[[270,271,'Araba galerisi','#2f9bff','⌂'],[300,300,'Yarış','#ffd21f','Y'],[...W_(195,345),'Rosewood','#b98cff','R'],[...W_(510,355),'Gray Point','#ff5a48','G'],[...W_(600,860),'Point Camden','#2fd0ff','C'],[...LUNA,'Lunapark','#ff5ac8','P'],[...HAVA,'Havalimanı','#ff9f1c','H']];
 const mapBg=document.createElement('canvas');mapBg.width=mapBg.height=MS;
 {const c=mapBg.getContext('2d');c.fillStyle='#2e2e2e';c.fillRect(0,0,MS,MS);
-  c.lineCap=c.lineJoin='round';c.strokeStyle='#14527a';c.lineCap='round';for(const[P,w]of SULAR){c.lineWidth=2*w*msc;c.beginPath();P.forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](mx(x),mx(z)));c.stroke()}c.fillStyle='#14527a';for(let t=MIN;t<=MAX;t+=20){const e=ara(KIYI,t),g=ara(GUNEY,t);c.fillRect(mx(MAX),mx(t),mx(e)-mx(MAX),21*msc);c.fillRect(mx(t+20),mx(g)-0,21*msc,0);c.fillRect(mx(t)-21*msc,mx(g),21*msc,(MAX-g)*msc)}
+  c.lineCap=c.lineJoin='round';c.strokeStyle='#2e2e2e';c.lineCap='round';for(const[P,w]of SULAR){c.lineWidth=2*w*msc;c.beginPath();P.forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](mx(x),mx(z)));c.stroke()}c.fillStyle='#2e2e2e';for(let t=MIN;t<=MAX;t+=20){const e=ara(KIYI,t),g=ara(GUNEY,t);c.fillRect(mx(MAX),mx(t),mx(e)-mx(MAX),21*msc);c.fillRect(mx(t+20),mx(g)-0,21*msc,0);c.fillRect(mx(t)-21*msc,mx(g),21*msc,(MAX-g)*msc)}
   c.lineCap=c.lineJoin='round';
   for(const[col,extra]of[['#111',7],['#b4b4b4',0]])for(const[a,b,d,e,w]of roads){c.strokeStyle=col;c.lineWidth=w*1.5*msc+extra;c.beginPath();c.moveTo(mx(a),mx(b));c.lineTo(mx(d),mx(e));c.stroke()}
   c.strokeStyle='#ff9f1c';for(const[a,b,d,e,w]of roads)if(w>=14.5){c.lineWidth=w*1.5*msc;c.beginPath();c.moveTo(mx(a),mx(b));c.lineTo(mx(d),mx(e));c.stroke()}
