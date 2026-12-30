@@ -1879,8 +1879,8 @@ q_('vars').onclick=()=>{if(rain.visible)rb.onclick();geriAl(VARS)};
 yaz();
 // yansıma güncelleme: sahneyi küçük bir küp kameraya çizer
 const kupRT=new THREE.WebGLCubeRenderTarget(64),kup=new THREE.CubeCamera(1,250,kupRT);let kupT=0;
-(function kupDongu(t){requestAnimationFrame(kupDongu);if(!AY.yhiz||inGal||t-kupT<[0,600,150][AY.yhiz])return;kupT=t;
-  const g=H0.g.visible;H0.g.visible=false;kup.position.copy(H0.g.position);kup.position.y+=1.5;uRef.value=env;kup.update(ren,scene);uRef.value=kupRT.texture;H0.g.visible=g})(0);
+requestAnimationFrame(function kupDongu(t){requestAnimationFrame(kupDongu);if(!AY.yhiz||inGal||t-kupT<[0,600,150][AY.yhiz])return;kupT=t;
+  const g=H0.g.visible;H0.g.visible=false;kup.position.copy(H0.g.position);kup.position.y+=1.5;uRef.value=env;kup.update(ren,scene);uRef.value=kupRT.texture;H0.g.visible=g});
 const hava0=hava;hava=function(){hava0();
   const i=[0,.45,1,1.9,2.3][AY.yol],r=[1.1,1,.75,.5,.4][AY.yol];for(const m of yolMat){m.envMapIntensity*=i;m.roughness*=r}
   uYol.value=[0,.5,1,1.35,1.55][AY.yol];ren.toneMappingExposure*=AY.prl/100*(AY.asiri?1.18:1)};
@@ -2013,7 +2013,7 @@ const show=new THREE.Scene;show.background=new THREE.Color(0xb4bdc4);
   const[c,q]=canv(128,128),g=q.createRadialGradient(64,64,10,64,64,62);g.addColorStop(0,'#000c');g.addColorStop(1,'#0000');q.fillStyle=g;q.fillRect(0,0,128,128);
   ek(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}),0,0,0).rotation.x=-Math.PI/2}
 const scam=new THREE.PerspectiveCamera(42,1,.5,60),NAMES=['Lamborghini Gallardo','Subaru Impreza','Toyota Supra','Mitsubishi Lancer Evo','Volkswagen Golf GTI','Dodge Challenger'];
-let inGal=false,pick=0,own=0,spin=.7;const MENU={acik:false,galeri:false};
+var inGal=false;let pick=0,own=0,spin=.7;const MENU={acik:false,galeri:false};
 {const std=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r}),don=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.y=y;show.add(o);return o},
   V=a=>a.map(([x,y])=>new THREE.Vector2(x,y));
   don(new THREE.LatheGeometry(V([[0,.02],[4.3,.02],[4.3,.06],[4.15,.12],[3.9,.12],[3.85,.09],[0,.09]]),96),std(0x2b2f35,.85,.32),-.1);
